@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-09
+
 Maintenance: Node 24 and Python 3.14, dependencies up to date, a maintenance guide with two server scripts, a dependency audit and an image test in CI, a clearer privacy line in the chat and the degree shown as awarded. There is no change to the API, the chat contract, the database or the server configuration.
 
 ### Added
@@ -33,6 +35,16 @@ Maintenance: Node 24 and Python 3.14, dependencies up to date, a maintenance gui
 ### Upgrading
 - No database migration and no change in `deploy/api/.env`.
 - The assistant's knowledge changed, so the first start after the deploy drops the saved answer cache once (`state_cache_discarded`). The token count of the day is kept.
+
+### Checks
+- CI on #56 passed in all its jobs, including Lighthouse CI with its budgets and the new `backend-image` job.
+- The API image was built and run with the production compose file in Debian: Python 3.14.10, unprivileged user, read-only root, healthy with 99 MiB of memory at rest and a clean shutdown. The retention job fails cleanly without a database.
+- Backend: `ruff`, `ruff format`, `mypy`, `pytest` (450 tests) and `pip-audit`. Frontend: `prettier`, `eslint`, `vitest` (88 tests), `npm run build` and the Playwright layout checks (88 passed, 8 skipped by design).
+- `wrangler dev` with wrangler 4.171.0 serves the security headers and the 404 page as before.
+- Not repeated for this version: a real model question with the new image and the full assistant evaluation (last run 2026-10-28).
+
+### Known limits
+- The limits of 1.1.0 stay: the per-visitor counters are not saved, one process, 2 GB shared with Gedocs, and Gemini unused behind a DNS-only API host.
 
 ## [1.1.1] - 2026-11-03
 
@@ -129,7 +141,8 @@ First stable release. The portfolio is live at [johanrendon.com](https://johanre
 - The answer cache and the daily call budget live in memory, so a deploy empties them.
 - Not done yet: uptime monitors, and publishing the signed recommendation letter.
 
-[Unreleased]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Joalregra/developer-portfolio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Joalregra/developer-portfolio/releases/tag/v1.0.0
