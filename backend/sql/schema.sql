@@ -1,4 +1,4 @@
--- Schema of the anonymous assistant log. Run it ONCE, as the database owner, on an empty database.
+-- Schema of the assistant log (no identifiers). Run it ONCE, as the database owner, on an empty database.
 --
 --   psql "$OWNER_DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/sql/schema.sql
 --

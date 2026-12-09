@@ -133,7 +133,8 @@ export const es = {
     launcher: 'Pregúntale a mi asistente',
     close: 'Cerrar el asistente',
     notice: 'Asistente con IA. Responde solo sobre mi perfil y puede equivocarse.',
-    privacy: 'Las preguntas se guardan de forma anónima para mejorar el asistente.',
+    privacy:
+      'Las preguntas se guardan sin tu IP durante 90 días para mejorar el asistente. Las responde Groq (EE. UU.).',
     greeting: 'Hola. Pregunta lo que quieras saber sobre la experiencia de Johan.',
     placeholder: 'Escribe tu pregunta',
     inputLabel: 'Tu pregunta para el asistente',

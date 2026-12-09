@@ -158,8 +158,8 @@ export const education = {
   school: 'SENA',
   period: { start: '2024-07', end: '2026-10' },
   note: {
-    es: 'Etapas lectiva y productiva completadas; título pendiente de resultados Saber TyT.',
-    en: 'Classroom and work-placement stages completed; degree pending Saber TyT results.',
+    es: 'Etapas lectiva y productiva completadas; título de tecnólogo obtenido.',
+    en: 'Classroom and work-placement stages completed; degree awarded.',
   } satisfies Localized,
   languages: {
     es: 'Español nativo, inglés A2 (puedo hacer una entrevista en inglés).',

@@ -18,7 +18,7 @@ Every `VITE_` variable is bundled into public JavaScript, so the frontend never 
 The portfolio is static and benefits from a CDN at no cost. It is published as a Cloudflare Workers project with static assets only (no script, so no visit runs code and static requests are free and unlimited), built by Workers Builds from Git on every push to `main`. The backend runs in a container on the AWS Lightsail instance that already hosts the Gedocs demo, behind one shared Caddy that provides automatic HTTPS (decision 20).
 
 ## 6. PostgreSQL on Neon
-The only stored data is an anonymous log of assistant questions. Neon's free tier is enough, and plain PostgreSQL keeps the project portable. The project is in AWS US East (N. Virginia), the same region as the Lightsail instance, so a query costs a few milliseconds of network.
+The only stored data is the log of assistant questions and their ratings, with no IP or other identifier, with emails and phone numbers masked and deleted after 90 days. Neon's free tier is enough, and plain PostgreSQL keeps the project portable. The project is in AWS US East (N. Virginia), the same region as the Lightsail instance, so a query costs a few milliseconds of network.
 
 ## 7. The chat log is best effort
 The answer is sent first and the log row is written afterwards. If PostgreSQL is down or slow, the visitor still gets an answer and the failure is logged without the question text. The assistant therefore never depends on Neon being available. The cost is that a row can be missing, so a rating may refer to a message that was never stored; the feedback endpoint answers 404 in that case.

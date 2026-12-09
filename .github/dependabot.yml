@@ -1,3 +1,6 @@
+# Version updates go to develop, so a dependency change reaches production only through the usual
+# merge to main. Security updates are not affected by target-branch: they open against main.
+# Minor and patch updates are grouped into one pull request per ecosystem; majors stay separate.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -5,18 +8,49 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    groups:
+      # react and react-dom must have the exact same version, so they always move together.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The type definitions follow the Node version the project runs on (frontend/.nvmrc).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /backend
     target-branch: develop
     schedule:
       interval: weekly
+    groups:
+      pip-minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: docker
     directory: /backend
     target-branch: develop
     schedule:
       interval: weekly
+    ignore:
+      # A new Python version is moved by hand, in the Dockerfile, backend/.python-version and
+      # pyproject.toml at once. Patch releases of 3.14 are still proposed.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
