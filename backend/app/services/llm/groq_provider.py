@@ -120,7 +120,7 @@ def _retry_after(exc: groq.RateLimitError) -> float | None:
     value: Any = exc.response.headers.get("retry-after")
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
