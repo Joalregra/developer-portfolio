@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Maintenance: Node 24 and Python 3.14, dependencies up to date, a maintenance guide with two server scripts, a dependency audit and an image test in CI, a clearer privacy line in the chat and the degree shown as awarded. There is no change to the API, the chat contract, the database or the server configuration.
+
+### Added
+- **Maintenance guide** ([`docs/maintenance.md`](docs/maintenance.md)): calendar, rules, procedures per component, secrets, backups, monitoring, incidents and end-of-support dates.
+- **`deploy/scripts/health.sh`:** read-only check of the server (disk, memory, containers, state volume, certificates, retention and the API's log events).
+- **`deploy/scripts/verify.sh`:** external smoke test of the site, the API and the Gedocs demo, with no model quota.
+- **`SECURITY.md`:** how to report a vulnerability.
+- **CI `backend-image` job:** builds the API image, starts it hardened with fake keys and checks `/health`, a quick question and the Python version.
+- **CI `security` job:** `npm audit` (production dependencies, high and critical) and `pip-audit` (backend production dependencies). `pip-audit` is now a development dependency.
+
+### Changed
+- **Python 3.14** (from 3.12) in the Docker image, CI and the tool settings; the version is in `backend/.python-version`. The local environment is built with uv.
+- **Node 24** (from 22) in `.nvmrc`, `engines`, CI and the Cloudflare build, with jsdom 30.1.3 and `@types/node` 24.19.4.
+- **Chat privacy line:** it now says that questions are stored without the IP for 90 days and answered by Groq (US), instead of "anonymously". The documentation says the same.
+- **Spanish CV:** published without the phone number.
+- **Education:** the SENA degree is shown as awarded, on the site and in the assistant's knowledge (`ChatbotKnowledge.*.md`).
+- **Dependabot:** minor and patch updates come grouped by ecosystem, `react` and `react-dom` always together; new majors of `@types/node` and new Python versions of the Docker image are no longer proposed.
+- **CI:** every script in `deploy/scripts/` is checked for syntax, the executable bit and `shellcheck`.
+- **Dependencies** (#42, #43, #46 to #53, #55): React 19.3.1, Vite 8.3.5, typescript-eslint 8.74.0, wrangler 4.171.0, jsdom 30.1.3, alembic 1.20.1, google-genai 2.34.0, pydantic-settings 2.16.2, pytest 9.2.0, Ruff 0.17.3, `setup-node` 6, `upload-artifact` 7 and `build-push-action` 7.
+
+### Fixed
+- A chat test that checked the focus before the panel had moved it, and failed now and then on a busy machine.
+
+### Security
+- `npm audit` reports no vulnerability in production or development dependencies (before: 1 critical, 3 high and 3 moderate, all in development tools). `pip-audit` reports none in the backend.
+
+### Upgrading
+- No database migration and no change in `deploy/api/.env`.
+- The assistant's knowledge changed, so the first start after the deploy drops the saved answer cache once (`state_cache_discarded`). The token count of the day is kept.
+
 ## [1.1.1] - 2026-11-03
 
 Maintenance release: the Gedocs card now points to the fork where the project documentation was written, and the backend, frontend and CI dependencies are up to date. There is no change to the API, the chat contract, the database or the server configuration.
