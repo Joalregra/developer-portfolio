@@ -1,6 +1,6 @@
 # Base de conocimiento - Johan Alexis Rendon Granada
 
-Última actualización: 2026-10-16
+Última actualización: 2026-12-07
 
 Este archivo es la única fuente de verdad del chatbot del portafolio. Los datos están escritos en tercera persona. Las reglas de comportamiento del asistente están en la sección 0. La sección 9 contiene las respuestas canónicas para los botones de preguntas rápidas.
 
@@ -156,7 +156,7 @@ Total: 2 años de estudios en el SENA, más una práctica de 6 meses como Desarr
 
 ## 7. Educación, idiomas y certificaciones
 
-- Educación: Tecnólogo en Análisis y Desarrollo de Software, SENA, de julio de 2024 a octubre de 2026 (fin de la etapa productiva). La etapa lectiva y la etapa productiva (práctica) están completadas. El título está pendiente de los resultados de la prueba Saber TyT, que pueden tardar hasta 2027 en llegar.
+- Educación: Tecnólogo en Análisis y Desarrollo de Software, SENA, de julio de 2024 a octubre de 2026. La etapa lectiva y la etapa productiva (práctica) están completadas y el título ya fue obtenido: Johan es tecnólogo titulado.
 - Inglés: nivel A2. Johan puede hacer una entrevista en inglés.
 - Certificaciones (certificados en PDF; solo el de Anthropic tiene enlace público de verificación):
   - AI Fluency: Framework & Foundations, de Anthropic. Verificación: https://academy.claude.com/verify/71f83beb90b7405c3d910d2a41ab38ef
@@ -242,7 +242,7 @@ A: Johan está disponible para contratación inmediata y vive en San José, Cald
 A: Correo: johanalexis808@gmail.com. LinkedIn: https://www.linkedin.com/in/johan-rendon-granada-14b8a82bb. GitHub: https://github.com/Joalregra. El CV (PDF, en español y en inglés) se descarga desde el botón "Descargar CV" del portafolio.
 
 ### Q: ¿Cuál es tu formación y tu nivel de inglés?
-A: Johan estudió el Tecnólogo en Análisis y Desarrollo de Software en el SENA, de julio de 2024 a octubre de 2026. La etapa lectiva y la productiva están completadas, y el título está pendiente de los resultados de la prueba Saber TyT. El nivel de inglés es A2, y Johan puede hacer una entrevista en inglés. Johan también tiene el certificado AI Fluency: Framework & Foundations de Anthropic, obtuvo 99,6 / 100 en el cuestionario de AI Fluency de Globant y completó varios cursos de IA en Globant University.
+A: Johan es tecnólogo titulado en Análisis y Desarrollo de Software del SENA (julio de 2024 a octubre de 2026). El nivel de inglés es A2, y Johan puede hacer una entrevista en inglés. Johan también tiene el certificado AI Fluency: Framework & Foundations de Anthropic, obtuvo 99,6 / 100 en el cuestionario de AI Fluency de Globant y completó varios cursos de IA en Globant University.
 
 ### Q: ¿Qué experiencia tienes trabajando en equipo y con metodologías ágiles?
 A: Todos los proyectos clave se construyeron en equipo: Gedocs con 9 personas y los dos proyectos de la práctica con 3 personas cada uno. Johan ha trabajado con Scrum usando sprints y con Kanban, haciendo seguimiento con GitHub Projects, Trello y Jira. Johan lideró la suite de pruebas de Gedocs y no ha liderado equipos de desarrollo en general.
