@@ -1,4 +1,4 @@
-"""ORM models for the anonymous assistant log and the answer ratings.
+"""ORM models for the assistant log and the answer ratings.
 
 These classes mirror backend/sql/schema.sql and the first Alembic migration. The rules live in
 the database as constraints, so no code path can store an invalid row. No IP, user agent or

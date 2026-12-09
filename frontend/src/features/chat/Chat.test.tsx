@@ -49,9 +49,12 @@ describe('chat assistant', () => {
 
     const dialog = await openPanel(user)
     expect(dialog).toBeInTheDocument()
-    expect(screen.getByLabelText('Tu pregunta para el asistente')).toHaveFocus()
+    // The panel moves focus in an effect, which can run just after the dialog is found.
+    await waitFor(() =>
+      expect(screen.getByLabelText('Tu pregunta para el asistente')).toHaveFocus(),
+    )
     expect(within(dialog).getByText(/Asistente con IA/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/se guardan de forma anónima/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/se guardan sin tu IP durante 90 días/)).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
