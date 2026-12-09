@@ -1,6 +1,6 @@
 # Knowledge Base - Johan Alexis Rendon Granada
 
-Last updated: 2026-10-16
+Last updated: 2026-12-07
 
 This file is the single source of truth for the portfolio chatbot. Facts are written in third person. The behavior rules for the assistant are in section 0. Section 9 holds the canonical answers for the quick-question buttons.
 
@@ -156,7 +156,7 @@ Total: 2 years of studies at SENA, plus a 6-month traineeship as a FullStack Dev
 
 ## 7. Education, Languages and Certifications
 
-- Education: Technologist in Software Analysis and Development, SENA, from July 2024 to October 2026 (end of the productive stage). The academic stage and the productive stage (internship) are completed. The degree is pending the results of the Saber TyT exam, which may take until 2027 to arrive.
+- Education: Technologist in Software Analysis and Development, SENA, from July 2024 to October 2026. The academic stage and the productive stage (internship) are completed and the degree has been awarded: Johan is a graduated technologist.
 - English: level A2. Johan can do an interview in English.
 - Certifications (PDF certificates; only the Anthropic one has a public verification link):
   - AI Fluency: Framework & Foundations, Anthropic. Verification: https://academy.claude.com/verify/71f83beb90b7405c3d910d2a41ab38ef
@@ -242,7 +242,7 @@ A: Johan is available for immediate hiring and lives in San José, Caldas, Colom
 A: Email: johanalexis808@gmail.com. LinkedIn: https://www.linkedin.com/in/johan-rendon-granada-14b8a82bb. GitHub: https://github.com/Joalregra. The CV (PDF, English and Spanish) can be downloaded from the "Download CV" button on the portfolio.
 
 ### Q: What is your education and English level?
-A: Johan studied the Technologist in Software Analysis and Development at SENA, from July 2024 to October 2026. The academic and productive stages are completed, and the degree is pending the Saber TyT exam results. English level is A2, and Johan can do an interview in English. Johan also holds the Anthropic AI Fluency: Framework & Foundations certificate, scored 99.6 / 100 on Globant's AI Fluency questionnaire and completed several AI training courses at Globant University.
+A: Johan is a graduated Technologist in Software Analysis and Development from SENA (July 2024 to October 2026). English level is A2, and Johan can do an interview in English. Johan also holds the Anthropic AI Fluency: Framework & Foundations certificate, scored 99.6 / 100 on Globant's AI Fluency questionnaire and completed several AI training courses at Globant University.
 
 ### Q: What is your experience working in a team and with agile methodologies?
 A: All key projects were built in teams: Gedocs with 9 people and the two traineeship projects with 3 people each. Johan has worked with Scrum using sprints and with Kanban, tracking progress with GitHub Projects, Trello and Jira. Johan led the test suite on Gedocs and has not led development teams in general.

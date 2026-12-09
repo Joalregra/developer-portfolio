@@ -135,7 +135,8 @@ export const en: Messages = {
     launcher: 'Ask my assistant',
     close: 'Close the assistant',
     notice: 'AI assistant. It only answers about my profile and it can make mistakes.',
-    privacy: 'Questions are saved anonymously to improve the assistant.',
+    privacy:
+      'Questions are stored without your IP for 90 days to improve the assistant. Groq (US) answers them.',
     greeting: "Hi. Ask anything you want to know about Johan's experience.",
     placeholder: 'Type your question',
     inputLabel: 'Your question for the assistant',

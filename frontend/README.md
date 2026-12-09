@@ -16,7 +16,7 @@ The page is built for recruiters and technical leads, who are often on a phone. 
 
 ## Requirements
 
-Node 22 or newer (Wrangler, which publishes the site, needs it).
+Node 24 or newer (the version is in `.nvmrc`, which CI and the Cloudflare build also read).
 
 ## Commands
 

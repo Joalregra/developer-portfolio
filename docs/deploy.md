@@ -275,7 +275,7 @@ Only now: from the moment the repository is connected, every push to `main` publ
    - In **Advanced settings**: **Path** (the root directory) is `frontend`, and the **build variables** are `VITE_API_URL` = `https://api.yourdomain.com` and `VITE_SITE_URL` = `https://yourdomain.com`. Vite embeds them while it builds, and `VITE_API_URL` also goes into the Content-Security-Policy: the build stops without it.
    - Build command: `npm run build`. Deploy command: `npx wrangler deploy`. Leave the API token on automatic.
    - Leave **Enable preview builds** and **Protect with Cloudflare Access** off.
-   - Node is 22 (`frontend/.nvmrc`). Build watch path: `frontend/*`, so backend-only changes do not rebuild the site.
+   - Node is 24 (`frontend/.nvmrc`; do not set a `NODE_VERSION` build variable, it would override the file). Build watch path: `frontend/*`, so backend-only changes do not rebuild the site.
 3. Open the `portfolio-frontend.<account>.workers.dev` address: the page loads, an unknown path shows the 404 page, and the browser console has no Content-Security-Policy messages. Two messages that are not errors of the site: `net::ERR_BLOCKED_BY_CLIENT` comes from a browser extension (an ad blocker or a shield), and "preloaded but not used" is a performance hint, not a security one.
 4. **Settings > Domains & Routes > Add > Custom domain.** For the apex leave **Subdomain** empty ("Leave empty for root domain"); for `www` write `www`. Enable for **Production**. Cloudflare creates the records and certificates. Only an `A`, `AAAA` or `CNAME` record on the apex or on `www` blocks it: delete those first. Leave `MX`, `TXT` and `NS` records alone.
 5. **Rules > Redirect Rules**, with the wildcard template from `www` to the apex: Request URL `https://www.yourdomain.com/*`, Target URL `https://yourdomain.com/${1}`, status 301, **Preserve query string**. Also turn on **SSL/TLS > Edge Certificates > Always Use HTTPS**, so `http://www...` ends well too.
@@ -296,6 +296,7 @@ Pages is an alternative: it is also free, and needs the build output directory `
 ## Daily operation
 
 - **Change the API:** merge to `main`. The workflow runs ruff, the format check, mypy and pytest, builds the image, publishes `latest` and a `sha-<commit>` tag, and SSHes to the server, where `deploy.sh` pulls the repository and the image and replaces the container. A change under `deploy/proxy/` is applied by the same script with a Caddy reload, with no restart.
+- **Check the server and the public site:** `bash ~/portfolio/deploy/scripts/health.sh` on the server (read only) and `bash deploy/scripts/verify.sh yourdomain.com` from any machine with curl (no model quota). When and what else: [`maintenance.md`](maintenance.md).
 - **Change the frontend:** merge to `main`; Cloudflare builds and publishes it. The previous version stays in the Worker's *Deployments* list.
 - **Automatic deploy:** every pull request merged to `main` that changes `backend/**`, `deploy/**` or `.github/workflows/deploy-api.yml` deploys the API through the `deploy` job, which runs only while the repository variable `DEPLOY_ENABLED` is `true`. How to confirm it: step 9 of the setup. Dependabot opens its version-update pull requests against `develop`, so a dependency update reaches production only through the usual merge from `develop`; its security updates always target the default branch, so review them before merging.
 - **Migrate the database:** by hand, never from the server, with the owner URL in your shell:
@@ -313,7 +314,7 @@ Pages is an alternative: it is also free, and needs the build output directory `
   ```
   Check the last run with `journalctl -t portfolio-retention -n 20`: it logs `chat_log_purged` with the number of rows, or `chat_log_purge_failed`.
 - **Logs:** `docker compose logs -f api` in `deploy/api`. They are JSON, one `request` line per request plus event lines (`chat_completed`, `provider_failed`, `budget_used`), and never contain the visitor's question or address. Other fields to search for are in [`chat-flow.md`](chat-flow.md).
-- **Cut a release:** in a branch from `develop`, set the version in `frontend/package.json` (with `npm version X.Y.Z --no-git-tag-version`), `backend/pyproject.toml` and `backend/app/main.py` (a test checks that the last two agree), and move the `[Unreleased]` entries of `CHANGELOG.md` to a new `[X.Y.Z]` section. Merge it to `develop`, then `develop` to `main`. Wait for the deploy to finish and check it, then tag that commit of `main` with an annotated tag (`git tag -a vX.Y.Z -m "vX.Y.Z: ..."` and `git push origin vX.Y.Z`) and publish the release from GitHub with that tag. Pushing a tag deploys nothing: the workflows only run on `main`.
+- **Cut a release:** in a branch from `develop`, set the version in `frontend/package.json` (with `npm version X.Y.Z --no-git-tag-version`), `backend/pyproject.toml` and `backend/app/main.py` (a test checks that the last two agree), update the version in the status line of `README.md`, and move the `[Unreleased]` entries of `CHANGELOG.md` to a new `[X.Y.Z]` section. Merge it to `develop`, then `develop` to `main`. Wait for the deploy to finish and check it, then tag that commit of `main` with an annotated tag (`git tag -a vX.Y.Z -m "vX.Y.Z: ..."` and `git push origin vX.Y.Z`) and publish the release from GitHub with that tag. Pushing a tag deploys nothing: the workflows only run on `main`.
 - **State volume:** the answer cache and today's token count live in the `api_state` volume (`/data/state.json` in the container), so a deploy keeps them. See it with `docker compose exec api python -c "import json; print(json.load(open('/data/state.json'))['budget'])"`, which prints the day, the tokens used and the thresholds already warned. The file holds no visitor question and no address. To empty it (for example to give the quota back by hand, or to drop every cached answer), run `docker compose down && docker volume rm api_api_state` in `deploy/api` and start again with `docker compose up -d`; the volume name is the compose project (`api`) plus `api_state`, check it with `docker volume ls`. The cache also empties itself when the knowledge changes. If the API logs `state_save_failed`, the volume is not writable by the app user (uid 10001).
 - **Rotate a key:** edit `deploy/api/.env` and run `docker compose up -d api` (the container is recreated and reads it again).
 
@@ -341,6 +342,8 @@ The expected peak is about 1.2 GiB. After a deploy, `docker stats --no-stream` a
 The API must stay one process (never `--workers 2`): the per-visitor limits live in memory and the state file has a single writer, so a second process would split the first and overwrite the second.
 
 ## Verification after the first deploy
+
+`deploy/scripts/verify.sh yourdomain.com` runs the public checks of this table (site, headers, `www`, API health and docs, CORS, Gedocs). The rest are by hand.
 
 | Check | Command or action | Expected |
 |---|---|---|
@@ -403,8 +406,8 @@ If the phone also gets `429`, uvicorn is seeing Caddy's address instead of the v
 - Without Cloudflare in front of the API, Gemini is not used and the assistant depends on Groq's free quota (decision 11).
 - The answer cache and the token budget survive a restart (decision 21), but the per-visitor counters do not: a deploy resets every visitor's allowance. The cache is per process.
 - Everything runs from Docker: the compose files and the scripts in `deploy/`. The instance, the static IP and the firewall are created by hand in the Lightsail console. Terraform is not used (an optional improvement).
-- Continuous integration is fully working: the `frontend-browser` job (layout checks and Lighthouse), the `deploy-config` job and the automatic deploy on every merge to `main`.
-- Not done yet: uptime monitors for `https://api.yourdomain.com/health` and `https://yourdomain.com`.
+- Continuous integration is fully working: the `frontend-browser` job (layout checks and Lighthouse), the `deploy-config` job (deploy files and server scripts), the `security` job (dependency audit), the `backend-image` job (builds and starts the API image) and the automatic deploy on every merge to `main`.
+- Not done yet: uptime monitors for `https://api.yourdomain.com/health` and `https://yourdomain.com` (see [`maintenance.md`](maintenance.md#monitoring-and-costs)).
 
 ## Document history
 
@@ -412,3 +415,4 @@ If the phone also gets `429`, uvicorn is seeing Caddy's address instead of the v
 - 2026-10-26: added the per-visitor model quota, the token budget and the persisted state volume (decision 21): `api_state` volume, `STATE_FILE`, `DAILY_TOKEN_BUDGET`.
 - 2026-10-28: v1.1.0. The state volume and the new variables above ship in this release; the image and the compose file were checked on Docker before it (read-only root, volume, clean shutdown, restore).
 - 2026-11-03: v1.1.1. Dependency and GitHub Actions updates with no change to the deployment files, so the steps above stay as they are. From this release on the tag is created annotated (`git tag -a`), as "Cut a release" says: `v1.1.0` was created as a lightweight tag.
+- 2026-12-09: v1.1.2. Added the maintenance guide ([`maintenance.md`](maintenance.md)) and the `health.sh` and `verify.sh` scripts, and moved the API image to Python 3.14 and the frontend build to Node 24. The deployment steps do not change; nothing has to be edited on the server.

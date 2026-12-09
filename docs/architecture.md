@@ -17,9 +17,9 @@ The backend shares one Lightsail instance with the Gedocs demo, behind a single 
 | Part | Responsibility |
 |---|---|
 | Frontend | Static single-page portfolio (ES/EN), CV download and the chat widget. Talks to the backend only through `src/services/api.ts`. |
-| Backend | Validates chat requests, builds the system prompt from the knowledge file, calls the LLM provider with failover, enforces rate limits and stores anonymous chat logs. |
+| Backend | Validates chat requests, builds the system prompt from the knowledge file, calls the LLM provider with failover, enforces rate limits and stores the chat log. |
 | Knowledge file | Single source of truth about Johan for the assistant. Versioned with the code. |
-| PostgreSQL | Anonymous log of questions asked to the assistant (no personal data) and the visitors' ratings of the answers, used to improve the knowledge file. Rows are deleted after 90 days. |
+| PostgreSQL | Log of questions asked to the assistant (no IP or other identifier; emails and phone numbers are masked) and the visitors' ratings of the answers, used to improve the knowledge file. Rows are deleted after 90 days. |
 
 ## Chat contract
 

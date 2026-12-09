@@ -1,12 +1,12 @@
 [project]
 name = "portfolio-backend"
-version = "1.1.1"
+version = "1.1.2"
 description = "FastAPI backend for Johan Rendon's portfolio and its AI assistant"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py314"
 # Migrations are written by hand and reviewed as SQL, so they are not reformatted.
 extend-exclude = ["alembic/versions"]
 
@@ -27,7 +27,7 @@ ban-relative-imports = "all"
 "alembic/env.py" = ["E402"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 strict = true
 plugins = ["pydantic.mypy"]
 

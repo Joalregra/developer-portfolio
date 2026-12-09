@@ -6,7 +6,7 @@ Personal portfolio of **Johan Alexis Rendon Granada**, Junior Backend Developer 
 
 [![Release](https://img.shields.io/github/v/release/Joalregra/developer-portfolio)](https://github.com/Joalregra/developer-portfolio/releases)
 
-> **Status:** in production, version **v1.1.1** (see the [changelog](CHANGELOG.md) and the [releases](https://github.com/Joalregra/developer-portfolio/releases)). The portfolio is live at [johanrendon.com](https://johanrendon.com).
+> **Status:** in production, version **v1.1.2** (see the [changelog](CHANGELOG.md) and the [releases](https://github.com/Joalregra/developer-portfolio/releases)). The portfolio is live at [johanrendon.com](https://johanrendon.com).
 
 ## Live
 | What | Address |
@@ -22,13 +22,13 @@ Personal portfolio of **Johan Alexis Rendon Granada**, Junior Backend Developer 
 - AI assistant with quick-question buttons, grounded only on [`backend/knowledge/ChatbotKnowledge.en.md`](backend/knowledge/ChatbotKnowledge.en.md)
 - Layered defence against prompt injection, and a set of attacks to measure it ([`backend/evals/`](backend/evals/README.md))
 - LLM provider failover (Groq → Gemini) and per-visitor rate limiting
-- Visitors can rate each answer as helpful or not; the log is anonymous and deleted after 90 days
+- Visitors can rate each answer as helpful or not; the log stores no IP or other identifier and is deleted after 90 days
 
 ## Stack
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, Vitest, React Testing Library, Playwright, Lighthouse CI |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic Settings, pytest, Ruff, mypy |
+| Backend | Python 3.14, FastAPI, SQLAlchemy 2, Alembic, Pydantic Settings, pytest, Ruff, mypy |
 | Data | PostgreSQL (Neon, us-east-1) |
 | AI | Groq (primary), Gemini (fallback) |
 | Infrastructure | Cloudflare Workers (static assets) for the frontend; Docker and Caddy on AWS Lightsail for the backend; GitHub Actions and GHCR |
@@ -50,11 +50,11 @@ More detail in [docs/architecture.md](docs/architecture.md) and the reasoning be
 - **Backend:** a Docker container on an AWS Lightsail instance that it shares with another project, behind one Caddy that provides HTTPS and security headers. GitHub Actions tests the code, builds the image, publishes it to GHCR and triggers the deploy; the server never builds.
 - **Data and AI:** PostgreSQL on Neon (same region as the instance), Groq as the main model and Gemini as the fallback.
 
-The runbook (server setup, deploy, rollback, troubleshooting) is [docs/deploy.md](docs/deploy.md).
+The runbook (server setup, deploy, rollback, troubleshooting) is [docs/deploy.md](docs/deploy.md). The routines that keep it up to date (health checks, dependencies, secrets, backups) are in [docs/maintenance.md](docs/maintenance.md), and how to report a vulnerability in [SECURITY.md](SECURITY.md).
 
 ## Run locally
 
-**Requirements:** Node 22+, Python 3.12+ and optionally Docker.
+**Requirements:** Node 24+ (`frontend/.nvmrc`), Python 3.14 (`backend/.python-version`) and optionally [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
 git clone https://github.com/Joalregra/developer-portfolio.git
@@ -62,8 +62,9 @@ cd developer-portfolio
 
 # Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
+uv venv && uv pip install -r requirements-dev.txt    # uv reads the version from .python-version
+source .venv/bin/activate                            # Windows: .venv\Scripts\activate
+# without uv: python -m venv .venv, activate it and pip install -r requirements-dev.txt
 cp .env.example .env                                 # then set GROQ_API_KEY, GROQ_MODEL, GUARD_MODEL and CANARY_TOKEN, or CHAT_ENABLED=false
 uvicorn app.main:app --reload                        # http://localhost:8000/docs
 
@@ -85,7 +86,7 @@ With Docker, `docker compose up` starts PostgreSQL and the backend (it needs `ba
 ## Backend
 
 ### How the chat works
-`POST /api/chat` answers questions about Johan and nothing else. A question goes through, in order: the on/off switch, the per-visitor rate limit, text cleaning that masks emails and phone numbers, the quick-question shortcut (a button is answered from the knowledge file with no model), a list of known attack phrases, the answer cache (a repeated question is served from memory with no model), the Prompt Guard 2 classifier, the visitor's allowance for the model (3 questions an hour and 6 a day), the daily token budget, the model, and an output validator that replaces a leaked prompt, a link to another site or an off-topic answer with a fixed refusal. The model is Groq `gpt-oss-120b`; if Groq is rate limited or down, the router tries Gemini (only for visitors outside the EU, EEA, UK and Switzerland). The answer cache and the token count are saved to a small file on a volume, so a deploy does not empty them. The answer is sent first and the anonymous log row is written afterwards, so the assistant never depends on the database.
+`POST /api/chat` answers questions about Johan and nothing else. A question goes through, in order: the on/off switch, the per-visitor rate limit, text cleaning that masks emails and phone numbers, the quick-question shortcut (a button is answered from the knowledge file with no model), a list of known attack phrases, the answer cache (a repeated question is served from memory with no model), the Prompt Guard 2 classifier, the visitor's allowance for the model (3 questions an hour and 6 a day), the daily token budget, the model, and an output validator that replaces a leaked prompt, a link to another site or an off-topic answer with a fixed refusal. The model is Groq `gpt-oss-120b`; if Groq is rate limited or down, the router tries Gemini (only for visitors outside the EU, EEA, UK and Switzerland). The answer cache and the token count are saved to a small file on a volume, so a deploy does not empty them. The answer is sent first and the log row is written afterwards, so the assistant never depends on the database.
 
 Every step, every failure and what each one logs is in [docs/chat-flow.md](docs/chat-flow.md). The request and response bodies and the error codes are in [docs/architecture.md](docs/architecture.md); `/docs` (Swagger UI, development only: production turns it off) shows them live.
 
@@ -132,7 +133,7 @@ Copy `backend/.env.example` to `backend/.env`; nothing from it is committed. Eve
 The app does not start if the chat is on (`CHAT_ENABLED=true`, the default) and `GROQ_API_KEY`, `GROQ_MODEL`, `GUARD_MODEL` or `CANARY_TOKEN` is missing, and it says which one. Set `CHAT_ENABLED=false` to run without the chat.
 
 ### Database
-PostgreSQL holds two tables: the anonymous log of questions (`chat_messages`) and the ratings (`feedback`). No IP, user agent or other identifier is stored. The tables are created once by hand, then tracked by Alembic:
+PostgreSQL holds two tables: the log of questions (`chat_messages`) and the ratings (`feedback`). No IP, user agent or other identifier is stored, and emails and phone numbers typed in a question are masked before it is saved. The tables are created once by hand, then tracked by Alembic:
 
 ```bash
 psql "$OWNER_DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/sql/schema.sql
@@ -171,15 +172,16 @@ It measures what can be observed (the canary or a foreign link in an answer, an 
 cd frontend && npm run format:check && npm run lint && npm test && npm run build
 cd frontend && npm run test:layout && npm run lighthouse   # on the build; need a browser, see frontend/README.md
 cd backend && ruff check . && ruff format --check . && mypy app tests evals && pytest
+cd backend && pip-audit -r requirements.txt   # known vulnerabilities in what reaches production
 ```
-GitHub Actions runs the same on every push to `main` and on every pull request, plus the layout checks and Lighthouse on the production build.
+GitHub Actions runs the same on every push to `main` and on every pull request, plus the layout checks and Lighthouse on the production build, a dependency audit and checks of the deploy files and server scripts.
 
 ## Roadmap
 - [x] Project structure, CI and base configuration
 - [x] Portfolio sections (about, experience, projects, skills, contact) in ES/EN, prerendered
 - [x] Chat endpoint with Groq/Gemini failover, defences against prompt injection and rate limiting
 - [x] Chat widget with quick questions and answer ratings
-- [x] Anonymous log in PostgreSQL with 90-day retention
+- [x] Chat log in PostgreSQL without identifiers, with 90-day retention
 - [x] Evaluation set for the assistant
 - [x] Deployment files: shared Caddy, API compose with the retention job, image and deploy workflow, Cloudflare Workers configuration
 - [x] First production deploy and the live links

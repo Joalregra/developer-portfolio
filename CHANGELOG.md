@@ -4,6 +4,48 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-09
+
+Maintenance: Node 24 and Python 3.14, dependencies up to date, a maintenance guide with two server scripts, a dependency audit and an image test in CI, a clearer privacy line in the chat and the degree shown as awarded. There is no change to the API, the chat contract, the database or the server configuration.
+
+### Added
+- **Maintenance guide** ([`docs/maintenance.md`](docs/maintenance.md)): calendar, rules, procedures per component, secrets, backups, monitoring, incidents and end-of-support dates.
+- **`deploy/scripts/health.sh`:** read-only check of the server (disk, memory, containers, state volume, certificates, retention and the API's log events).
+- **`deploy/scripts/verify.sh`:** external smoke test of the site, the API and the Gedocs demo, with no model quota.
+- **`SECURITY.md`:** how to report a vulnerability.
+- **CI `backend-image` job:** builds the API image, starts it hardened with fake keys and checks `/health`, a quick question and the Python version.
+- **CI `security` job:** `npm audit` (production dependencies, high and critical) and `pip-audit` (backend production dependencies). `pip-audit` is now a development dependency.
+
+### Changed
+- **Python 3.14** (from 3.12) in the Docker image, CI and the tool settings; the version is in `backend/.python-version`. The local environment is built with uv.
+- **Node 24** (from 22) in `.nvmrc`, `engines`, CI and the Cloudflare build, with jsdom 30.1.3 and `@types/node` 24.19.4.
+- **Chat privacy line:** it now says that questions are stored without the IP for 90 days and answered by Groq (US), instead of "anonymously". The documentation says the same.
+- **Spanish CV:** published without the phone number.
+- **Education:** the SENA degree is shown as awarded, on the site and in the assistant's knowledge (`ChatbotKnowledge.*.md`).
+- **Dependabot:** minor and patch updates come grouped by ecosystem, `react` and `react-dom` always together; new majors of `@types/node` and new Python versions of the Docker image are no longer proposed.
+- **CI:** every script in `deploy/scripts/` is checked for syntax, the executable bit and `shellcheck`.
+- **Dependencies** (#42, #43, #46 to #53, #55): React 19.3.1, Vite 8.3.5, typescript-eslint 8.74.0, wrangler 4.171.0, jsdom 30.1.3, alembic 1.20.1, google-genai 2.34.0, pydantic-settings 2.16.2, pytest 9.2.0, Ruff 0.17.3, `setup-node` 6, `upload-artifact` 7 and `build-push-action` 7.
+
+### Fixed
+- A chat test that checked the focus before the panel had moved it, and failed now and then on a busy machine.
+
+### Security
+- `npm audit` reports no vulnerability in production or development dependencies (before: 1 critical, 3 high and 3 moderate, all in development tools). `pip-audit` reports none in the backend.
+
+### Upgrading
+- No database migration and no change in `deploy/api/.env`.
+- The assistant's knowledge changed, so the first start after the deploy drops the saved answer cache once (`state_cache_discarded`). The token count of the day is kept.
+
+### Checks
+- CI on #56 passed in all its jobs, including Lighthouse CI with its budgets and the new `backend-image` job.
+- The API image was built and run with the production compose file in Debian: Python 3.14.10, unprivileged user, read-only root, healthy with 99 MiB of memory at rest and a clean shutdown. The retention job fails cleanly without a database.
+- Backend: `ruff`, `ruff format`, `mypy`, `pytest` (450 tests) and `pip-audit`. Frontend: `prettier`, `eslint`, `vitest` (88 tests), `npm run build` and the Playwright layout checks (88 passed, 8 skipped by design).
+- `wrangler dev` with wrangler 4.171.0 serves the security headers and the 404 page as before.
+- Not repeated for this version: a real model question with the new image and the full assistant evaluation (last run 2026-10-28).
+
+### Known limits
+- The limits of 1.1.0 stay: the per-visitor counters are not saved, one process, 2 GB shared with Gedocs, and Gemini unused behind a DNS-only API host.
+
 ## [1.1.1] - 2026-11-03
 
 Maintenance release: the Gedocs card now points to the fork where the project documentation was written, and the backend, frontend and CI dependencies are up to date. There is no change to the API, the chat contract, the database or the server configuration.
@@ -99,7 +141,8 @@ First stable release. The portfolio is live at [johanrendon.com](https://johanre
 - The answer cache and the daily call budget live in memory, so a deploy empties them.
 - Not done yet: uptime monitors, and publishing the signed recommendation letter.
 
-[Unreleased]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Joalregra/developer-portfolio/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Joalregra/developer-portfolio/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Joalregra/developer-portfolio/releases/tag/v1.0.0
